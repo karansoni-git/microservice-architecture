@@ -1,0 +1,102 @@
+version: "3.8"
+
+services:
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin-c
+    ports:
+      - "9411:9411"
+    networks:
+      - karanNetwork
+
+  inventorydb-service:
+    image: mysql
+    container_name: inventorydb-c
+    environment:
+      MYSQL_DATABASE: inventorydb
+      MYSQL_USER: ${INVENTORY_DB_USER}
+      MYSQL_PASSWORD: ${INVENTORY_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${INVENTORY_DB_ROOT_PASSWORD}
+    volumes:
+      - inventorydb-data:/var/lib/mysql
+    networks:
+      - karanNetwork
+
+  orderdb-service:
+    image: mysql
+    container_name: orderdb-c
+    environment:
+      MYSQL_DATABASE: orderdb
+      MYSQL_USER: ${ORDER_DB_USER}
+      MYSQL_PASSWORD: ${ORDER_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${ORDER_DB_ROOT_PASSWORD}
+    volumes:
+      - orderdb-data:/var/lib/mysql
+    networks:
+      - karanNetwork
+
+  discovery-service:
+    image: discovery-service-i
+    container_name: discovery-service-c
+#    ports:
+#      - "5678:5678"
+    networks:
+      - karanNetwork
+
+  config-server:
+    image: config-server-i
+    container_name: config-server-c
+#    ports:
+#      - "9873:9873"
+    depends_on:
+      - discovery-service
+    networks:
+      - karanNetwork
+
+  order-service:
+    image: order-service-i
+    container_name: order-service-c
+#    ports:
+#      - "9875:9875"
+    depends_on:
+      - discovery-service
+      - config-server
+      - zipkin
+      - orderdb-service
+    networks:
+      - karanNetwork
+
+  inventory-service:
+    image: inventory-service-i
+    container_name: inventory-service-c
+#    ports:
+#      - "9876:9876"
+    depends_on:
+      - discovery-service
+      - config-server
+      - zipkin
+      - inventorydb-service
+    networks:
+      - karanNetwork
+
+  api-gateway:
+    image: api-gateway-i
+    container_name: api-gateway-c
+    ports:
+      - "9874:9874"
+    depends_on:
+      - discovery-service
+      - config-server
+      - zipkin
+      - order-service
+      - inventory-service
+    networks:
+      - karanNetwork
+
+
+volumes:
+  inventorydb-data:
+  orderdb-data:
+
+networks:
+  karanNetwork:

@@ -1,0 +1,17 @@
+target/
+**/target/
+build/
+**/build/
+
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+.env
+.env.*
+!.env.example
+
+*.log
+HELP.md

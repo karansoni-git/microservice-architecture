@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/karansoni-git/microservice-config-server.git
+          username: ${CONFIG_REPO_USERNAME}
+          password: ${CONFIG_REPO_TOKEN}
+          default-label: main
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-service:5678/eureka
+
+server:
+  port: 9873
